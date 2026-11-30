@@ -124,7 +124,11 @@ function ordinal(n) {
 try {
   const since = flag("--since");
   const res = await fetch(`${SITE}/.netlify/functions/round-news${since ? `?since=${encodeURIComponent(since)}` : ""}`, { signal: AbortSignal.timeout(60000) });
-  const { items = [] } = await res.json();
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok || payload.configured === false || payload.error) {
+    throw new Error(payload.error || (payload.configured === false ? "newsfeed not configured" : `round-news ${res.status}`));
+  }
+  const items = payload.items || [];
   const day = (t) => new Date(t).toISOString().slice(0, 10);
   const posts = items.filter((i) => i.kind === "manager_post");
   const deals = items.filter((i) => i.kind === "transfer").sort((a, b) => Number(b.fee || 0) - Number(a.fee || 0));
@@ -133,7 +137,11 @@ try {
   for (const p of posts) out.push(`- ${day(p.posted_at)} · ${p.manager_name} (${p.club_name})${p.comment_count ? ` · ${p.comment_count} comments` : ""}: ${String(p.message || "").replace(/\s+/g, " ").trim()}`);
   out.push("", `## Transfer headlines (top 15 of ${deals.length} by fee)`, "");
   for (const d of deals.slice(0, 15)) out.push(`- ${day(d.posted_at)} · ${d.player_name || "?"}${d.rating ? ` (${d.rating})` : ""}${d.fee ? ` · £${Number(d.fee).toLocaleString("en-GB")}` : ""}: ${String(d.message || "").replace(/\s+/g, " ").trim()}`);
-} catch (error) { console.error(`round-news unavailable, no newsfeed sections: ${error.message}`); }
+} catch (error) {
+  // Say so in the brief itself, so a missing feed is never mistaken for a quiet week.
+  out.push("", "## Newsfeed: UNAVAILABLE", "", `The newsfeed could not be read (${error.message}). There are no manager quotes or transfer headlines in this brief: do not treat that as a quiet week.`);
+  console.error(`round-news unavailable, no newsfeed sections: ${error.message}`);
+}
 
 const text = out.join("\n") + "\n";
 const file = flag("--out");
