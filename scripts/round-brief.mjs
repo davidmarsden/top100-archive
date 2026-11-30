@@ -7,6 +7,7 @@
 //   node scripts/round-brief.mjs                    # prints to stdout
 //   node scripts/round-brief.mjs --out brief.md
 //   node scripts/round-brief.mjs --json stats.json  # use a saved division-stats response
+//   node scripts/round-brief.mjs --since 2026-11-25 # newsfeed from this date (default: last 8 days)
 //
 // Uses only public endpoints: no Supabase key, no Soccer Manager login.
 import fs from "node:fs";
@@ -114,6 +115,32 @@ for (const div of stats.divisions) {
 function ordinal(n) {
   const s = ["th", "st", "nd", "rd"], v = n % 100;
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+// The in-game newsfeed since the last round-up (--since <ISO date>, default the last
+// 8 days): managers' own posts, to quote, and the biggest transfer headlines.
+// Posts are the managers' words: quote them as theirs, and check a quoted score
+// against the tables before repeating it as fact.
+try {
+  const since = flag("--since");
+  const res = await fetch(`${SITE}/.netlify/functions/round-news${since ? `?since=${encodeURIComponent(since)}` : ""}`, { signal: AbortSignal.timeout(60000) });
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok || payload.configured === false || payload.error) {
+    throw new Error(payload.error || (payload.configured === false ? "newsfeed not configured" : `round-news ${res.status}`));
+  }
+  const items = payload.items || [];
+  const day = (t) => new Date(t).toISOString().slice(0, 10);
+  const posts = items.filter((i) => i.kind === "manager_post");
+  const deals = items.filter((i) => i.kind === "transfer").sort((a, b) => Number(b.fee || 0) - Number(a.fee || 0));
+  out.push("", `## Newsfeed: managers' posts (${posts.length}${since ? ` since ${since}` : ", last 8 days"})`, "");
+  out.push("Quote these as the managers' own words. Match reports and quotes about games are the most useful; skip pure for-sale lists and admin notices from the organiser.", "");
+  for (const p of posts) out.push(`- ${day(p.posted_at)} · ${p.manager_name} (${p.club_name})${p.comment_count ? ` · ${p.comment_count} comments` : ""}: ${String(p.message || "").replace(/\s+/g, " ").trim()}`);
+  out.push("", `## Transfer headlines (top 15 of ${deals.length} by fee)`, "");
+  for (const d of deals.slice(0, 15)) out.push(`- ${day(d.posted_at)} · ${d.player_name || "?"}${d.rating ? ` (${d.rating})` : ""}${d.fee ? ` · £${Number(d.fee).toLocaleString("en-GB")}` : ""}: ${String(d.message || "").replace(/\s+/g, " ").trim()}`);
+} catch (error) {
+  // Say so in the brief itself, so a missing feed is never mistaken for a quiet week.
+  out.push("", "## Newsfeed: UNAVAILABLE", "", `The newsfeed could not be read (${error.message}). There are no manager quotes or transfer headlines in this brief: do not treat that as a quiet week.`);
+  console.error(`round-news unavailable, no newsfeed sections: ${error.message}`);
 }
 
 const text = out.join("\n") + "\n";
