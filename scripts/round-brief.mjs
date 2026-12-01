@@ -59,7 +59,7 @@ const played = Math.max(...stats.divisions.flatMap((d) => d.clubs.map((c) => c.p
 out.push(`# S${season} round-up brief: after ${played} game${played === 1 ? "" : "s"}`);
 out.push("");
 out.push(`Source: ${SITE} division stats, observed ${stats.observedAt || "unknown"}. ` +
-  `Last season: statsArchive.json (S${season - 1}). Predicted = opening-day squad-strength order (Mister TRX's formula). ` +
+  `Last season: statsArchive.json (S${season - 1}). Predicted = Mister TRX's published pre-season order (his Stats and Facts previews). ` +
   `VA = predicted minus current position. Awards: ${stats.awardsScope === "league" ? `league games only (${stats.leagueMatches} matches)` : "all matches"}.`);
 
 for (const div of stats.divisions) {

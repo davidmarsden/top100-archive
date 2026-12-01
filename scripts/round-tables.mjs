@@ -4,6 +4,7 @@
 //
 //   node scripts/round-tables.mjs                  # writes public/roundup/s<season>/
 //   node scripts/round-tables.mjs --out some/dir   # somewhere else
+//   node scripts/round-tables.mjs --live live.json --stats stats.json  # saved responses
 //
 // Two 1200x675 cards, as WebP (and PNG with --png):
 //   s<season>-g<games>-leaders.webp   the top five of every division
@@ -24,7 +25,10 @@ const get = async (fn) => {
   if (!res.ok) throw new Error(`${fn} ${res.status}`);
   return res.json();
 };
-const [{ rows = [] }, { stats }] = await Promise.all([get("live-season"), get("division-stats")]);
+// --live <file> and --stats <file> use saved live-season / division-stats responses
+// (e.g. to redraw an earlier week's cards) instead of the live endpoints.
+const load = (fn, opt) => (flag(opt) ? Promise.resolve(JSON.parse(fs.readFileSync(flag(opt), "utf8"))) : get(fn));
+const [{ rows = [] }, { stats }] = await Promise.all([load("live-season", "--live"), load("division-stats", "--stats")]);
 if (!rows.length || !stats?.divisions?.length) throw new Error("No live tables (is Sync configured?)");
 
 const season = Number(rows[0].season);
@@ -72,11 +76,11 @@ const vaHtml = (va) => (va == null ? "" : `<span class="va ${va > 0 ? "up" : va 
 const head = (title, sub) => `<div class="top"><span>Top 100 · Season ${season}</span><span class="badge">After game ${games}</span></div><h1>${esc(title)}</h1><div class="sub">${esc(sub)}</div>`;
 const foot = `<div class="foot"><span>Live tables from Soccer Manager Sync · ${esc(day)} · ▲▼ places against the pre-season prediction</span><span>archive.smtop100.blog</span></div>`;
 
-const leaders = `<div class="card" id="leaders">${head("The top five in every division", "Points, and places gained or lost against the squad-strength prediction")}
+const leaders = `<div class="card" id="leaders">${head("The top five in every division", "Points, and places gained or lost against Mister TRX's pre-season prediction")}
 <div class="cols">${[1, 2, 3, 4, 5].map((d) => `<div class="div"><h2>Division ${d}</h2>${byDivision(d).slice(0, 5).map((r) => `<div class="row"><span class="p">${r.position}</span><span class="c">${esc(r.team)}<span class="m">${esc(cleanName(r.manager))}</span></span><span class="pts">${r.points}${vaHtml(valueAdded.get(`${d}|${r.team}`))}</span></div>`).join("")}</div>`).join("")}</div>${foot}</div>`;
 
 const d1 = byDivision(1);
-const division1 = `<div class="card" id="division-1">${head("Division 1", `${d1.length} clubs · predicted = pre-season squad-strength order`)}
+const division1 = `<div class="card" id="division-1">${head("Division 1", `${d1.length} clubs · predicted = Mister TRX's pre-season order`)}
 <table><thead><tr><th>#</th><th class="l">Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Goals</th><th>GD</th><th>Pts</th><th>Pred</th><th>+/-</th></tr></thead><tbody>
 ${d1.map((r) => { const va = valueAdded.get(`1|${r.team}`); return `<tr class="${r.position <= 4 ? "lead" : r.position > d1.length - 4 ? "drop" : ""}"><td>${r.position}</td><td class="l club">${esc(r.team)}<span>${esc(cleanName(r.manager))}</span></td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.goals_for}-${r.goals_against}</td><td>${sign(r.goal_difference)}</td><td class="pts">${r.points}</td><td>${r.predicted_position ?? ""}</td><td class="${va > 0 ? "up" : va < 0 ? "down" : "flat"}">${va == null ? "" : sign(va)}</td></tr>`; }).join("")}
 </tbody></table>${foot}</div>`;
