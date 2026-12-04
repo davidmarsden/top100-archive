@@ -32,6 +32,13 @@ test("a manager who took over during the season is marked", () => {
   expect(tookOverDuring(index, { ...s3, manager: "Someone Else" })).toBe(false);
   expect(tookOverDuring(index, { ...s3, season: "4" })).toBe(false);
   expect(tookOverDuring(new Map(), s3)).toBe(false);
+  // The archive's names: the last of several managers, short forms and second-account markers.
+  const ghio = indexClubSpells([{ club: "AS Saint-Etienne", season: 28, manager: "Gianluca Ghio (2nd)", startedOn: "2026-07-14" }]);
+  const row = { season: "28", team: "AS Saint-Etienne" };
+  expect(tookOverDuring(ghio, { ...row, manager: "Libras-Boas / Ghio (2nd)" })).toBe(true);
+  expect(tookOverDuring(ghio, { ...row, manager: "Ghio (2nd)" })).toBe(true);
+  expect(tookOverDuring(ghio, { ...row, manager: "Ghio" })).toBe(false);
+  expect(tookOverDuring(ghio, { ...row, manager: "Ghio (2nd) / Libras-Boas" })).toBe(false);
 });
 
 test("that season's bottom-three finish is not a sacking on their record (rulebook 3.1)", () => {
