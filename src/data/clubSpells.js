@@ -17,6 +17,19 @@ export const indexClubSpells = (spells = []) => {
 
 export const spellsFor = (index, season, club) => (index && club ? index.get(key(season, club)) || null : null);
 
+const sameManager = (a, b) => String(a || "").normalize("NFKD").replace(/\p{Diacritic}/gu, "").trim().toLowerCase()
+  === String(b || "").normalize("NFKD").replace(/\p{Diacritic}/gu, "").trim().toLowerCase();
+
+// Rulebook 3.1: a manager who took over during the season is not held to that season's finish
+// (no sacking or relegation on their record). True when the row's manager is the club's last
+// manager that season and their spell started after the season began.
+export const tookOverDuring = (index, row) => {
+  const spells = spellsFor(index, row?.season, row?.team);
+  if (!spells?.length) return false;
+  const last = spells[spells.length - 1];
+  return Boolean(last.startedOn) && sameManager(last.manager, row.manager);
+};
+
 const day = (value) => new Date(`${value}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const daysBetween = (a, b) => (new Date(`${b}T12:00:00Z`) - new Date(`${a}T12:00:00Z`)) / 86400000;

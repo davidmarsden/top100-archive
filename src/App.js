@@ -19,7 +19,7 @@ import ArchiveControls from "./components/ArchiveControls";
 import ManagerAnalyticsRoute from "./components/ManagerAnalyticsRoute";
 import LiveSeasonBanner from "./components/LiveSeasonBanner";
 import { buildSyncSeasonRows, formatSeasonStart } from "./data/liveSeason";
-import { indexClubSpells, spellsFor as clubSpellsFor } from "./data/clubSpells";
+import { indexClubSpells, spellsFor as clubSpellsFor, tookOverDuring } from "./data/clubSpells";
 import { getArchiveWorld, worldQuery } from "./config/world";
 import { tabsForWorld } from "./config/archiveTabs";
 
@@ -622,9 +622,8 @@ setDataLoaded(true);
 
   // Who managed each club when the manager changed during a season.
   useEffect(() => {
-    if (!WORLD.sheet) return undefined;
     let live = true;
-    fetch("/.netlify/functions/club-spells")
+    fetch(`/.netlify/functions/club-spells?${worldQuery(WORLD)}`)
       .then((res) => (res.ok ? res.json() : { spells: [] }))
       .then((body) => {
         if (live) setClubSpells(indexClubSpells(Array.isArray(body.spells) ? body.spells : []));
@@ -657,9 +656,13 @@ setDataLoaded(true);
     [liveSeasonRows, sheetPositionData]
   );
 
+  // Rows whose manager took over during the season are marked (tookOver): rulebook 3.1 says that
+  // season's finish never counts against them, so no sacking or relegation on their record.
   useEffect(() => {
-    setAllPositionData([...sheetPositionData, ...liveSeasonData]);
-  }, [sheetPositionData, liveSeasonData]);
+    setAllPositionData([...sheetPositionData, ...liveSeasonData].map((row) => (
+      tookOverDuring(clubSpells, row) ? { ...row, tookOver: true } : row
+    )));
+  }, [sheetPositionData, liveSeasonData, clubSpells]);
 
 /* =========================
      Derived lists & filters

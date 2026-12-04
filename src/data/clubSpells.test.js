@@ -1,4 +1,5 @@
-import { indexClubSpells, spellLines, spellsFor } from "./clubSpells";
+import { indexClubSpells, spellLines, spellsFor, tookOverDuring } from "./clubSpells";
+import { getManagerCareerSummary } from "../analytics/managerAnalytics";
 
 const saint = [
   { season: 28, club: "AS Saint-Etienne", manager: "Carlos Miranda", endedOn: "2026-07-12", games: 4, points: 6, complete: true },
@@ -18,4 +19,22 @@ test("lists a club-season's managers, with a line for a spell with no manager", 
   ]);
   // Past seasons: dates only.
   expect(spellLines([{ manager: "A", endedOn: "2023-08-20" }, { manager: "B", startedOn: "2023-08-20" }])).toEqual(["A: to 20 Aug", "B: from 20 Aug"]);
+});
+
+const index = indexClubSpells([
+  { club: "Borussia Mönchengladbach", season: 2, manager: "Benny Hill", startedOn: "2025-12-12", endedOn: "2025-12-18" },
+  { club: "Borussia Mönchengladbach", season: 3, manager: "Tom Lee", startedOn: "2026-08-14" },
+]);
+const s3 = { season: "3", division: "5", position: "19", team: "Borussia Mönchengladbach", manager: "Tom Lee" };
+
+test("a manager who took over during the season is marked", () => {
+  expect(tookOverDuring(index, s3)).toBe(true);
+  expect(tookOverDuring(index, { ...s3, manager: "Someone Else" })).toBe(false);
+  expect(tookOverDuring(index, { ...s3, season: "4" })).toBe(false);
+  expect(tookOverDuring(new Map(), s3)).toBe(false);
+});
+
+test("that season's bottom-three finish is not a sacking on their record (rulebook 3.1)", () => {
+  expect(getManagerCareerSummary("Tom Lee", [s3], []).autoSackings).toBe(1);
+  expect(getManagerCareerSummary("Tom Lee", [{ ...s3, tookOver: true }], []).autoSackings).toBe(0);
 });

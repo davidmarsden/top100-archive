@@ -104,12 +104,12 @@ const SectionTitle = ({ children }) => (
 );
 
 /* Badge next to position */
-const posBadge = ({ season, division, position, isPlayoffWinner, isFinalManager }) => {
-  if (isFinalManager && isAutoSacked(season, position)) {
+const posBadge = ({ season, division, position, isPlayoffWinner, isFinalManager, tookOver }) => {
+  if (isFinalManager && !tookOver && isAutoSacked(season, position)) {
   return { bg: "bg-rose-600", text: "text-white", content: "⛔" };
 }
 
-if (isFinalManager && isRelegated(division, position)) {
+if (isFinalManager && !tookOver && isRelegated(division, position)) {
   return { bg: "bg-red-600", text: "text-white", content: "⬇️" };
 }
 
@@ -401,11 +401,11 @@ const playoffWins = outcomeRows.filter(
 const totalPromos = titlePromos + autoPromosBase + playoffWins;
 
 const relegations = outcomeRows.filter((r) =>
-  isRelegated(r.division, r.position)
+  !r.tookOver && isRelegated(r.division, r.position)
 ).length;
 
 const sackings = outcomeRows.filter((r) =>
-  isAutoSacked(r.season, r.position)
+  !r.tookOver && isAutoSacked(r.season, r.position)
 ).length;
 
 const seasonsManaged = new Set(rows.map((r) => (r.season || "").trim())).size;
@@ -563,11 +563,11 @@ if (isFinalManager && isPlayoffBand(r.division, r.position) && winner) {
 }
 
 if (isFinalManager && isRelegated(r.division, r.position)) {
-  notes.push("Relegated");
+  notes.push(r.tookOver ? "Relegated (took over during the season, not on their record)" : "Relegated");
 }
 
 if (isFinalManager && isAutoSacked(r.season, r.position)) {
-  notes.push("Auto-Sacked");
+  notes.push(r.tookOver ? "Bottom three (took over during the season, not on their record)" : "Auto-Sacked");
 }
 
                 const badge = posBadge({
@@ -575,6 +575,7 @@ if (isFinalManager && isAutoSacked(r.season, r.position)) {
   division: r.division,
   position: r.position,
   isFinalManager,
+  tookOver: r.tookOver,
   isPlayoffWinner:
     isFinalManager &&
     isPlayoffBand(r.division, r.position) &&

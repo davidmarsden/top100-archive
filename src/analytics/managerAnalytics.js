@@ -61,11 +61,12 @@ const isPlayoffBand = (row) => {
 const isRelegated = (row) => {
   const division = getDivision(row);
   const position = getPosition(row);
-  return division >= 1 && division <= 4 && position >= 17 && position <= 20;
+  return !row.tookOver && division >= 1 && division <= 4 && position >= 17 && position <= 20;
 };
 const isAutoSacked = (row) => {
   const position = getPosition(row);
-  return position >= 18 && position <= 20;
+  // Rulebook 3.1: not held against a manager who took over during the season.
+  return !row.tookOver && position >= 18 && position <= 20;
 };
 
 const sortCareerRows = (rows = []) =>
