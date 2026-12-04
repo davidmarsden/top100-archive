@@ -17,6 +17,31 @@ export const indexClubSpells = (spells = []) => {
 
 export const spellsFor = (index, season, club) => (index && club ? index.get(key(season, club)) || null : null);
 
+const MARKER = /\s*\((\d+(?:st|nd|rd|th)?)\)\s*$/i;
+const markerOf = (name) => (String(name || "").trim().match(MARKER)?.[1] || "").toLowerCase();
+const nameTokens = (name) => String(name || "").replace(MARKER, "").normalize("NFD").replace(/\p{Diacritic}/gu, "")
+  .toLowerCase().split(/[^a-z0-9]+/).filter((token) => token.length > 1);
+
+// The archive's name for a manager is often a short form of their Soccer Manager name ("Ghio (2nd)"
+// for "Gianluca Ghio (2nd)", "Beddows" for "Sir Stephen Beddows (God)"): it matches when every word
+// of it is in the Soccer Manager name and any second-account marker is the same.
+const sameManager = (archiveName, smName) => {
+  const words = nameTokens(archiveName);
+  const sm = new Set(nameTokens(smName));
+  return words.length > 0 && words.every((word) => sm.has(word)) && markerOf(archiveName) === markerOf(smName);
+};
+
+// Rulebook 3.1: a manager who took over during the season is not held to that season's finish
+// (no sacking or relegation on their record). True when the row's final manager (the last of
+// "A / B") is the club's last manager that season and their spell started after the season began.
+export const tookOverDuring = (index, row) => {
+  const spells = spellsFor(index, row?.season, row?.team);
+  if (!spells?.length) return false;
+  const last = spells[spells.length - 1];
+  const finalManager = String(row.manager || "").split("/").map((part) => part.trim()).filter(Boolean).pop();
+  return Boolean(last.startedOn) && sameManager(finalManager, last.manager);
+};
+
 const day = (value) => new Date(`${value}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const daysBetween = (a, b) => (new Date(`${b}T12:00:00Z`) - new Date(`${a}T12:00:00Z`)) / 86400000;
