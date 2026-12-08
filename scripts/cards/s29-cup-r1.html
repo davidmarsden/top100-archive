@@ -8,7 +8,7 @@ body{background:#0b1220;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif
 h1{font-size:36px;margin-top:8px;font-weight:800}
 .sub{font-size:16px;color:#b9c3dc;margin-top:2px}
 .grid{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;margin-top:12px}
-.r{display:grid;grid-template-columns:1fr 64px 1fr 72px;align-items:center;font-size:14.5px;padding:3.6px 8px;border-bottom:1px solid rgba(255,255,255,.06)}
+.r{display:grid;grid-template-columns:1fr 64px 1fr 72px;align-items:center;font-size:14px;padding:2.6px 8px;border-bottom:1px solid rgba(255,255,255,.06)}
 .r .h{text-align:right}.r .s{text-align:center;font-weight:800;color:#fff}
 .r .a{padding-left:2px}
 .w{font-weight:800;color:#fff}.l{color:#8f9bb8}
@@ -20,9 +20,9 @@ h1{font-size:36px;margin-top:8px;font-weight:800}
 </style></head><body><div class="card" id="results">
 <div class="top"><span>Top 100 · Season 29</span><span class="badge">🏆 Top 100 Cup</span></div>
 <h1>Round 1 results</h1>
-<div class="sub">Winners in bold · division in brackets · (p) won on penalties · ten cupsets highlighted</div>
+<div class="sub">Winners in bold · division in brackets · (p) won on penalties · eleven cupsets highlighted</div>
 <div class="grid" id="grid"></div>
-<div class="foot"><span>Four ties still to come in from Soccer Manager Sync: Montpellier v Levante, Juventus v Athletic Club, Sevilla v Fenerbahçe, Independiente v Crystal Palace</span><span>smtop100.blog</span></div>
+<div class="foot"><span>36 ties · 28 byes · 64 clubs in Round 2</span><span>smtop100.blog</span></div>
 </div>
 <script>
 const R=[
@@ -36,6 +36,7 @@ const R=[
 ["Lille OSC",3,"2-0","Sampdoria",2,"h","",1],
 ["RSC Anderlecht",2,"1-2","Málaga CF",3,"a","",1],
 ["Santos FC",5,"2-0","US Sassuolo",4,"h","",1],
+["Montpellier HSC",4,"1-1","Levante UD",1,"h","5-3 pens",1],
 ["Arsenal",1,"1-1","Chelsea",1,"h","4-1 pens",0],
 ["Manchester City",2,"2-2","Barcelona",1,"a","6-5 pens",0],
 ["Beşiktaş JK",3,"1-1","VfL Wolfsburg",2,"a","3-0 pens",0],
@@ -56,6 +57,9 @@ const R=[
 ["Stoke City",2,"3-0","FC Schalke 04",5,"h","",0],
 ["Tottenham Hotspur",3,"2-1","ACF Fiorentina",5,"h","",0],
 ["Hoffenheim",3,"2-0","Chievo Verona",5,"h","",0],
+["Juventus",2,"1-0","Athletic Club",4,"h","",0],
+["Sevilla FC",2,"1-0","Fenerbahçe SK",5,"h","",0],
+["Independiente",4,"2-1","Crystal Palace",5,"h","",0],
 ["Villarreal CF",5,"1-2","FK Partizan",4,"a","",0],
 ["Marseille",4,"1-0","FC Twente",5,"h","",0]];
 const g=document.getElementById('grid');
