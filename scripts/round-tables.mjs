@@ -11,8 +11,9 @@
 //   s<season>-g<games>-leaders.webp     the top five of every division
 //   s<season>-g<games>-division-<n>.webp the full table of the featured division
 // The featured division rotates: it's the one after the division of the most recent
-// earlier s<season>-g*-division-<n>.webp in the output folder (Division 1 if none, and
-// 5 wraps round to 1), so each round-up features a different division.
+// earlier s<season>-g*-division-<n>.webp in the output folder or on any
+// origin/round-up-cards/* branch (Division 1 if none, and 5 wraps round to 1), so each
+// round-up features a different division even before last week's cards PR has merged.
 // Needs Playwright with Chromium (preinstalled in Claude Code cloud sessions)
 // and sharp or Python Pillow for the WebP conversion.
 import fs from "node:fs";
@@ -92,11 +93,25 @@ const pickDivision = () => {
     if (![1, 2, 3, 4, 5].includes(n)) throw new Error("--division must be 1 to 5");
     return n;
   }
-  const earlier = fs.readdirSync(outDir)
+  // Earlier cards in the output folder, plus any on origin/round-up-cards/* branches whose
+  // PRs haven't merged yet (so the rotation holds when last week's cards are still in review).
+  const names = new Set(fs.readdirSync(outDir));
+  try {
+    try { execFileSync("git", ["fetch", "--quiet", "origin", "+refs/heads/round-up-cards/*:refs/remotes/origin/round-up-cards/*"], { stdio: "ignore", timeout: 60000 }); } catch {}
+    const refs = execFileSync("git", ["for-each-ref", "--format=%(refname)", "refs/remotes/origin/round-up-cards/"], { encoding: "utf8" }).split("\n").filter(Boolean);
+    for (const ref of refs) {
+      execFileSync("git", ["ls-tree", "-r", "--name-only", ref, "--", `public/roundup/s${season}/`], { encoding: "utf8" })
+        .split("\n").filter(Boolean).forEach((f) => names.add(path.basename(f)));
+    }
+  } catch { /* not a git checkout: the output folder alone decides */ }
+  const earlier = [...names]
     .map((f) => f.match(new RegExp(`^s${season}-g(\\d+)-division-([1-5])\\.webp$`)))
     .filter((m) => m && Number(m[1]) < games)
     .sort((a, b) => Number(b[1]) - Number(a[1]));
-  return earlier.length ? (Number(earlier[0][2]) % 5) + 1 : 1;
+  if (!earlier.length) return 1;
+  const next = (Number(earlier[0][2]) % 5) + 1;
+  console.log(`Featured division ${next}: game ${earlier[0][1]} featured Division ${earlier[0][2]}`);
+  return next;
 };
 const fd = pickDivision();
 const fdId = `division-${fd}`;
