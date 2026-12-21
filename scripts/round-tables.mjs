@@ -5,10 +5,14 @@
 //   node scripts/round-tables.mjs                  # writes public/roundup/s<season>/
 //   node scripts/round-tables.mjs --out some/dir   # somewhere else
 //   node scripts/round-tables.mjs --live live.json --stats stats.json  # saved responses
+//   node scripts/round-tables.mjs --division 3     # feature Division 3 instead of the rotation
 //
 // Two 1200x675 cards, as WebP (and PNG with --png):
-//   s<season>-g<games>-leaders.webp   the top five of every division
-//   s<season>-g<games>-division-1.webp the full Division 1 table
+//   s<season>-g<games>-leaders.webp     the top five of every division
+//   s<season>-g<games>-division-<n>.webp the full table of the featured division
+// The featured division rotates: it's the one after the division of the most recent
+// earlier s<season>-g*-division-<n>.webp in the output folder (Division 1 if none, and
+// 5 wraps round to 1), so each round-up features a different division.
 // Needs Playwright with Chromium (preinstalled in Claude Code cloud sessions)
 // and sharp or Python Pillow for the WebP conversion.
 import fs from "node:fs";
@@ -64,7 +68,7 @@ h1{font-size:40px;line-height:1.05;margin-top:12px;font-weight:800}
 .up{color:#34d399}.down{color:#f87171}.flat{color:#8ea3bd}
 table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px;line-height:1.15}
 th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6f8aa8;text-align:right;padding:0 6px 3px;font-weight:600}
-#division-1 h1{font-size:30px;margin-top:6px}#division-1 .sub{font-size:16px;margin-top:2px}
+.table h1{font-size:30px;margin-top:6px}.table .sub{font-size:16px;margin-top:2px}
 th.l,td.l{text-align:left}
 td{padding:2.6px 6px;text-align:right;border-top:1px solid rgba(255,255,255,.06)}
 td.club{font-weight:700}td.club span{font-weight:400;color:#8ea3bd;font-size:12px;margin-left:6px}
@@ -79,14 +83,29 @@ const foot = `<div class="foot"><span>Live tables from Soccer Manager Sync · ${
 const leaders = `<div class="card" id="leaders">${head("The top five in every division", "Points, and places gained or lost against Mister TRX's pre-season prediction")}
 <div class="cols">${[1, 2, 3, 4, 5].map((d) => `<div class="div"><h2>Division ${d}</h2>${byDivision(d).slice(0, 5).map((r) => `<div class="row"><span class="p">${r.position}</span><span class="c">${esc(r.team)}<span class="m">${esc(cleanName(r.manager))}</span></span><span class="pts">${r.points}${vaHtml(valueAdded.get(`${d}|${r.team}`))}</span></div>`).join("")}</div>`).join("")}</div>${foot}</div>`;
 
-const d1 = byDivision(1);
-const division1 = `<div class="card" id="division-1">${head("Division 1", `${d1.length} clubs · predicted = Mister TRX's pre-season order`)}
-<table><thead><tr><th>#</th><th class="l">Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Goals</th><th>GD</th><th>Pts</th><th>Pred</th><th>+/-</th></tr></thead><tbody>
-${d1.map((r) => { const va = valueAdded.get(`1|${r.team}`); return `<tr class="${r.position <= 4 ? "lead" : r.position > d1.length - 4 ? "drop" : ""}"><td>${r.position}</td><td class="l club">${esc(r.team)}<span>${esc(cleanName(r.manager))}</span></td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.goals_for}-${r.goals_against}</td><td>${sign(r.goal_difference)}</td><td class="pts">${r.points}</td><td>${r.predicted_position ?? ""}</td><td class="${va > 0 ? "up" : va < 0 ? "down" : "flat"}">${va == null ? "" : sign(va)}</td></tr>`; }).join("")}
-</tbody></table>${foot}</div>`;
-
 const outDir = path.resolve(flag("--out") || `public/roundup/s${season}`);
 fs.mkdirSync(outDir, { recursive: true });
+// Featured division: --division, else the next one after the latest earlier round-up's.
+const pickDivision = () => {
+  if (flag("--division")) {
+    const n = Number(flag("--division"));
+    if (![1, 2, 3, 4, 5].includes(n)) throw new Error("--division must be 1 to 5");
+    return n;
+  }
+  const earlier = fs.readdirSync(outDir)
+    .map((f) => f.match(new RegExp(`^s${season}-g(\\d+)-division-([1-5])\\.webp$`)))
+    .filter((m) => m && Number(m[1]) < games)
+    .sort((a, b) => Number(b[1]) - Number(a[1]));
+  return earlier.length ? (Number(earlier[0][2]) % 5) + 1 : 1;
+};
+const fd = pickDivision();
+const fdId = `division-${fd}`;
+const d1 = byDivision(fd);
+const division1 = `<div class="card table" id="${fdId}">${head(`Division ${fd}`, `${d1.length} clubs · predicted = Mister TRX's pre-season order`)}
+<table><thead><tr><th>#</th><th class="l">Club</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Goals</th><th>GD</th><th>Pts</th><th>Pred</th><th>+/-</th></tr></thead><tbody>
+${d1.map((r) => { const va = valueAdded.get(`${fd}|${r.team}`); return `<tr class="${r.position <= 4 ? "lead" : r.position > d1.length - 4 ? "drop" : ""}"><td>${r.position}</td><td class="l club">${esc(r.team)}<span>${esc(cleanName(r.manager))}</span></td><td>${r.played}</td><td>${r.won}</td><td>${r.drawn}</td><td>${r.lost}</td><td>${r.goals_for}-${r.goals_against}</td><td>${sign(r.goal_difference)}</td><td class="pts">${r.points}</td><td>${r.predicted_position ?? ""}</td><td class="${va > 0 ? "up" : va < 0 ? "down" : "flat"}">${va == null ? "" : sign(va)}</td></tr>`; }).join("")}
+</tbody></table>${foot}</div>`;
+
 const htmlPath = path.join(outDir, `.round-tables-g${games}.html`);
 fs.writeFileSync(htmlPath, `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${leaders}${division1}</body></html>`);
 
@@ -97,7 +116,7 @@ const browser = await playwright.chromium.launch();
 const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1280, height: 1500 } });
 await page.goto(`file://${htmlPath}`);
 const written = [];
-for (const id of ["leaders", "division-1"]) {
+for (const id of ["leaders", fdId]) {
   const png = path.join(outDir, `s${season}-g${games}-${id}.png`);
   await (await page.$(`#${id}`)).screenshot({ path: png });
   const webp = png.replace(/\.png$/, ".webp");
