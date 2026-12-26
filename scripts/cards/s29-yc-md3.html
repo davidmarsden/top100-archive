@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b1220;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#e8eef8;padding:20px}
+.card{width:1200px;height:675px;border-radius:28px;padding:24px 40px;position:relative;overflow:hidden;
+ background:radial-gradient(circle at 88% 8%,rgba(190,242,100,.18) 0,transparent 45%),linear-gradient(135deg,#13260f 0%,#0d1430 100%);border:2px solid #84cc16}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:#d9f99d}
+.badge{background:#84cc16;color:#13260f;font-weight:800;padding:6px 16px;border-radius:999px;letter-spacing:.06em}
+h1{font-size:34px;margin-top:4px;font-weight:800}
+.sub{font-size:16px;color:#b9c3dc;margin-top:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;margin-top:8px}
+.r{display:grid;grid-template-columns:1fr 56px 1fr;align-items:center;font-size:17px;padding:4.6px 8px;border-bottom:1px solid rgba(255,255,255,.06)}
+.r .h{text-align:right}.r .s{text-align:center;font-weight:800;color:#fff}
+.r .a{padding-left:2px}
+.w{font-weight:800;color:#fff}.l{color:#8f9bb8}
+.r small{color:#8f9bb8;font-size:11.5px;margin-left:4px}
+.tag{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-align:right}
+.cup{color:#facc15}.pen{color:#c4b5fd}
+.r.cupset{background:rgba(250,204,21,.07)}
+.sec{grid-column:span 1;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#bef264;padding:7px 8px 4px;font-weight:700}
+.foot{position:absolute;bottom:12px;left:40px;right:40px;display:flex;justify-content:space-between;font-size:13.5px;color:#7d86a8}
+</style></head><body><div class="card" id="results">
+<div class="top"><span>Top 100 · Season 29</span><span class="badge">🌱 Youth Cup</span></div>
+<h1>League stage, Matchday 3</h1>
+<div class="sub">Saturday 26 December · winners in bold · forfeits subject to appeal until 10pm on Monday 28 December</div>
+<div class="grid"><div id="c1"></div><div id="c2"></div></div>
+<div class="foot"><span>21 of 30 matches played, 9 forfeits · 18 wins, 3 draws · 79 goals</span><span>tournaments.smtop100.blog</span></div>
+</div>
+<script>
+const COLS=[[{"sec": "Played"}, {"h": "Genoa CFC", "s": "4-0", "a": "Villarreal CF", "w": "h", "f": false}, {"h": "Levante UD", "s": "4-0", "a": "Sevilla FC", "w": "h", "f": false}, {"h": "Chelsea", "s": "1-4", "a": "Manchester City", "w": "a", "f": false}, {"h": "Hertha BSC", "s": "4-1", "a": "Saint-Etienne", "w": "h", "f": false}, {"h": "RCD Espanyol", "s": "4-1", "a": "Torino", "w": "h", "f": false}, {"h": "SS Lazio", "s": "4-1", "a": "RSC Anderlecht", "w": "h", "f": false}, {"h": "Valencia CF", "s": "4-1", "a": "Fenerbahçe SK", "w": "h", "f": false}, {"h": "Atlético Madrid", "s": "3-0", "a": "Udinese Calcio", "w": "h", "f": false}, {"h": "Hoffenheim", "s": "0-3", "a": "Málaga CF", "w": "a", "f": false}, {"h": "Spartak Moskva", "s": "4-2", "a": "Borussia Dortmund", "w": "h", "f": false}, {"h": "SL Benfica", "s": "3-1", "a": "Werder Bremen", "w": "h", "f": false}, {"h": "Swansea City", "s": "3-1", "a": "Atalanta BC", "w": "h", "f": false}, {"h": "CSKA Moskva", "s": "2-1", "a": "VfL Wolfsburg", "w": "h", "f": false}, {"h": "Club Brugge KV", "s": "2-1", "a": "Rubin Kazan", "w": "h", "f": false}, {"h": "Cruzeiro EC", "s": "1-2", "a": "Beşiktaş JK", "w": "a", "f": false}], [{"h": "Montpellier HSC", "s": "1-2", "a": "Bayern München", "w": "a", "f": false}, {"h": "VfB Stuttgart", "s": "1-2", "a": "Leicester City", "w": "a", "f": false}, {"h": "Aston Villa", "s": "0-1", "a": "São Paulo FC", "w": "a", "f": false}, {"h": "Olympiacos", "s": "2-2", "a": "Juventus", "w": "", "f": false}, {"h": "River Plate", "s": "2-2", "a": "Athletic Club", "w": "", "f": false}, {"h": "Independiente", "s": "1-1", "a": "Arsenal", "w": "", "f": false}, {"sec": "Forfeited"}, {"h": "Barcelona", "s": "3-0", "a": "Chievo Verona", "w": "h", "f": true}, {"h": "Celtic", "s": "3-0", "a": "Crystal Palace", "w": "h", "f": true}, {"h": "Dynamo Kyiv", "s": "0-3", "a": "Bayer Leverkusen", "w": "a", "f": true}, {"h": "Hamburger SV", "s": "3-0", "a": "Tottenham Hotspur", "w": "h", "f": true}, {"h": "Olympique Lyonnais", "s": "3-0", "a": "Santos FC", "w": "h", "f": true}, {"h": "Sampdoria", "s": "3-0", "a": "Dynamo Moskva", "w": "h", "f": true}, {"h": "Sporting CP", "s": "3-0", "a": "Everton", "w": "h", "f": true}, {"h": "Stoke City", "s": "3-0", "a": "Hellas Verona", "w": "h", "f": true}, {"h": "Sunderland", "s": "3-0", "a": "Marseille", "w": "h", "f": true}]];
+COLS.forEach((rows,i)=>{const g=document.getElementById('c'+(i+1));rows.forEach(r=>{const e=document.createElement('div');
+if(r.sec){e.className='sec';e.textContent=r.sec;g.appendChild(e);return;}
+e.className='r';
+e.innerHTML=`<span class="h ${r.w==='h'?'w':r.w?'l':''}">${r.h}</span><span class="s">${r.s}</span><span class="a ${r.w==='a'?'w':r.w?'l':''}">${r.a}</span>`;g.appendChild(e);});});
+</script></body></html>
