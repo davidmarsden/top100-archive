@@ -71,3 +71,22 @@ export const predictedPositionSource = (worldSlug) =>
   worldSlug === "top-100"
     ? "predicted position is from Mister TRX's season preview"
     : "predicted position is each club's ETOT rank in its division at the start of the season";
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Loads the live stats, trying again after each delay: the database request is
+// slow when it isn't cached and can time out. Resolves to null when there are
+// no stats to show, and throws when every attempt fails.
+export async function loadDivisionStats(query, { fetchImpl = fetch, delays = [1000, 3000], waitFor = wait } = {}) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const res = await fetchImpl(`/.netlify/functions/division-stats?${query}`);
+      if (!res.ok) throw new Error(`division-stats ${res.status}`);
+      const body = await res.json();
+      return body?.stats?.divisions?.length ? body.stats : null;
+    } catch (error) {
+      if (attempt >= delays.length) throw error;
+      await waitFor(delays[attempt]);
+    }
+  }
+}
