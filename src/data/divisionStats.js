@@ -64,3 +64,10 @@ export const formatAward = (award, unit) => {
   const value = unit === "avg" ? Number(award.value).toFixed(2) : award.value;
   return `${award.name} (${award.club}) · ${value}${unit === "avg" ? "" : ` ${unit}`}`;
 };
+
+// Where predicted positions come from. Mister TRX previews Top 100; any other
+// world uses each club's ETOT rank on opening day.
+export const predictedPositionSource = (worldSlug) =>
+  worldSlug === "top-100"
+    ? "predicted position is from Mister TRX's season preview"
+    : "predicted position is each club's ETOT rank in its division at the start of the season";
