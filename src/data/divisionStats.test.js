@@ -1,4 +1,4 @@
-import { formatAward, formatMoney, formatSigned, rankClubs } from "./divisionStats";
+import { formatAward, formatMoney, formatSigned, predictedPositionSource, rankClubs } from "./divisionStats";
 
 const clubs = [
   { club: "A", position: 1, used_age: 27.1, points_per_10m: 1.5, value_added: null },
@@ -37,4 +37,9 @@ test("the stats table orders by PVA with VA breaking ties, as in Mister TRX's re
     { club: "Juventus", position: 20, value_added: -14, pva: -0.65 },
   ];
   expect(rankClubs(d1, "pva").map((c) => c.club)).toEqual(["FC Porto", "RCD Espanyol", "Arsenal", "Juventus"]);
+});
+
+test("credits Top 100 predictions to Mister TRX and other worlds to ETOT rank", () => {
+  expect(predictedPositionSource("top-100")).toMatch("Mister TRX's season preview");
+  expect(predictedPositionSource("regen")).toMatch("ETOT rank");
 });

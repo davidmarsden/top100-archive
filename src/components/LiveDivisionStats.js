@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { worldQuery } from "../config/world";
+import { getArchiveWorld, worldQuery } from "../config/world";
 import {
   AWARDS,
   RANKINGS,
@@ -8,12 +8,13 @@ import {
   formatNumber,
   formatSigned,
   formatUpdated,
+  predictedPositionSource,
   rankClubs,
 } from "../data/divisionStats";
 
 // This season's division stats, live from Soccer Manager Sync. Squad strength
-// uses Mister TRX's ETOT formula; predicted position is each club's ETOT rank
-// in its division at the start of the season.
+// uses Mister TRX's ETOT formula; see predictedPositionSource for
+// where predicted positions come from.
 export default function LiveDivisionStats() {
   const [state, setState] = useState({ status: "loading", stats: null });
   const [division, setDivision] = useState(1);
@@ -56,7 +57,7 @@ export default function LiveDivisionStats() {
         <p className="text-gray-600 mt-1">
           Live from Soccer Manager{updated ? `, updated ${updated}` : ""}. Squad strength (ETOT) uses Mister TRX&apos;s formula
           {opening
-            ? "; predicted position is each club's ETOT rank in its division at the start of the season, value added (VA) is predicted minus current position, and PVA is (VA + 1) ÷ position, which orders the stats table."
+            ? `; ${predictedPositionSource(getArchiveWorld().slug)}, value added (VA) is predicted minus current position, and PVA is (VA + 1) ÷ position, which orders the stats table.`
             : ". Predicted positions and value added appear once the season's opening squads are recorded."}
         </p>
       </div>
