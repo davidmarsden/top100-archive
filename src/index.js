@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import PublicHistoricalStatsArchive from './PublicHistoricalStatsArchive';
+import ArchiveFooter from './components/ArchiveFooter';
+import ArchiveHeroHeader from './components/ArchiveHeroHeader';
 import ArchiveNavigation from './components/ArchiveNavigation';
 import LegacyAppPublicNavBridge from './LegacyAppPublicNavBridge';
 import { getArchiveWorld } from './config/world';
@@ -22,16 +24,12 @@ const RootRouter = () => {
   if (route === 'stats-archive' && getArchiveWorld().sheet) {
     return (
       <div className="min-h-screen bg-gray-50">
-        <div className="bg-white border-b border-gray-200">
-          <div className="max-w-7xl mx-auto px-6 py-4">
-            <div className="font-black text-gray-900">Top 100 Historical Stats</div>
-            <div className="text-sm text-gray-500">Malcolm&apos;s predictions, team strength and value added archive</div>
-          </div>
-        </div>
+        <ArchiveHeroHeader world={getArchiveWorld()} showStatus={false} />
         <ArchiveNavigation activeTab="stats-archive" setActiveTab={() => {}} />
         <main className="max-w-7xl mx-auto px-6 py-8">
           <PublicHistoricalStatsArchive />
         </main>
+        <ArchiveFooter />
       </div>
     );
   }

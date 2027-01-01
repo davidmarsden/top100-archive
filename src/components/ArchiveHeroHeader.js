@@ -22,7 +22,8 @@ const WorldSwitch = ({ world }) => (
   </div>
 );
 
-const ArchiveHeroHeader = ({ world = ARCHIVE_WORLDS[0], loading, error, dataLoaded }) => (
+// showStatus: the database status only means something on tabs that read the archive database.
+const ArchiveHeroHeader = ({ world = ARCHIVE_WORLDS[0], loading, error, dataLoaded, showStatus = true }) => (
   <header className="relative overflow-hidden bg-[#0B1F3B] text-white border-b border-white/10">
     <div className="absolute inset-0 bg-[radial-gradient(circle_at_82%_18%,rgba(16,185,129,0.18),transparent_34%)]" />
 
@@ -74,29 +75,31 @@ const ArchiveHeroHeader = ({ world = ARCHIVE_WORLDS[0], loading, error, dataLoad
 
         <WorldSwitch world={world} />
 
-        <div className="mt-4 flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-bold">
-          {loading ? (
-            <>
-              <Loader className="w-4 h-4 animate-spin text-[#10B981]" />
-              <span className="text-slate-200">Loading historical data…</span>
-            </>
-          ) : error ? (
-            <>
-              <AlertCircle className="w-4 h-4 text-red-300" />
-              <span className="text-red-200">Database error: {error}</span>
-            </>
-          ) : dataLoaded ? (
-            <>
-              <Database className="w-4 h-4 text-[#10B981]" />
-              <span className="text-slate-200">Live database connected</span>
-            </>
-          ) : (
-            <>
-              <AlertCircle className="w-4 h-4 text-amber-300" />
-              <span className="text-amber-200">Setup required</span>
-            </>
-          )}
-        </div>
+        {showStatus && (
+          <div className="mt-4 flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-bold">
+            {loading ? (
+              <>
+                <Loader className="w-4 h-4 animate-spin text-[#10B981]" />
+                <span className="text-slate-200">Loading historical data…</span>
+              </>
+            ) : error ? (
+              <>
+                <AlertCircle className="w-4 h-4 text-red-300" />
+                <span className="text-red-200">Database error: {error}</span>
+              </>
+            ) : dataLoaded ? (
+              <>
+                <Database className="w-4 h-4 text-[#10B981]" />
+                <span className="text-slate-200">Live database connected</span>
+              </>
+            ) : (
+              <>
+                <AlertCircle className="w-4 h-4 text-amber-300" />
+                <span className="text-amber-200">Setup required</span>
+              </>
+            )}
+          </div>
+        )}
       </div>
     </div>
   </header>
