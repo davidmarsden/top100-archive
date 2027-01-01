@@ -8,6 +8,7 @@ import {
   formatNumber,
   formatSigned,
   formatUpdated,
+  loadDivisionStats,
   predictedPositionSource,
   rankClubs,
 } from "../data/divisionStats";
@@ -17,26 +18,37 @@ import {
 // where predicted positions come from.
 export default function LiveDivisionStats() {
   const [state, setState] = useState({ status: "loading", stats: null });
+  const [attempt, setAttempt] = useState(0); // bumped by "Try again"
   const [division, setDivision] = useState(1);
   const [ranking, setRanking] = useState(null); // default: the stats table once the opening is recorded
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/.netlify/functions/division-stats?${worldQuery()}`)
-      .then((res) => res.json())
-      .then((body) => {
-        if (!cancelled) setState({ status: body?.stats?.divisions?.length ? "loaded" : "empty", stats: body?.stats || null });
+    setState({ status: "loading", stats: null });
+    loadDivisionStats(worldQuery())
+      .then((stats) => {
+        if (!cancelled) setState({ status: stats ? "loaded" : "empty", stats });
       })
       .catch(() => {
-        if (!cancelled) setState({ status: "empty", stats: null });
+        if (!cancelled) setState({ status: "error", stats: null });
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt]);
 
   if (state.status === "loading") {
     return <div className="bg-white rounded-xl shadow-lg p-6 text-gray-600 font-semibold">Loading this season&apos;s division stats…</div>;
+  }
+  if (state.status === "error") {
+    return (
+      <div role="alert" className="bg-white rounded-xl shadow-lg p-6 flex flex-wrap items-center gap-4 text-gray-600 font-semibold">
+        <span>This season&apos;s division stats couldn&apos;t be loaded.</span>
+        <button type="button" onClick={() => setAttempt((n) => n + 1)} className="px-3 py-2 rounded-lg font-bold bg-blue-600 text-white">
+          Try again
+        </button>
+      </div>
+    );
   }
   if (state.status === "empty") return null;
 

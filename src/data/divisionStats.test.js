@@ -1,4 +1,4 @@
-import { formatAward, formatMoney, formatSigned, predictedPositionSource, rankClubs } from "./divisionStats";
+import { formatAward, formatMoney, formatSigned, loadDivisionStats, predictedPositionSource, rankClubs } from "./divisionStats";
 
 const clubs = [
   { club: "A", position: 1, used_age: 27.1, points_per_10m: 1.5, value_added: null },
@@ -42,4 +42,29 @@ test("the stats table orders by PVA with VA breaking ties, as in Mister TRX's re
 test("credits Top 100 predictions to Mister TRX and other worlds to ETOT rank", () => {
   expect(predictedPositionSource("top-100")).toMatch("Mister TRX's season preview");
   expect(predictedPositionSource("regen")).toMatch("ETOT rank");
+});
+
+describe("loading the live stats", () => {
+  const stats = { season: 29, divisions: [{ division: 1, clubs: [] }] };
+  const ok = (body) => ({ ok: true, json: async () => body });
+  const failed = { ok: false, status: 502, json: async () => ({ stats: null }) };
+  const waitFor = () => Promise.resolve();
+
+  test("tries again after a failure", async () => {
+    const fetchImpl = jest.fn().mockResolvedValueOnce(failed).mockRejectedValueOnce(new Error("network")).mockResolvedValueOnce(ok({ stats }));
+    await expect(loadDivisionStats("world=top-100", { fetchImpl, waitFor })).resolves.toEqual(stats);
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+  });
+
+  test("gives up after three attempts", async () => {
+    const fetchImpl = jest.fn().mockResolvedValue(failed);
+    await expect(loadDivisionStats("world=top-100", { fetchImpl, waitFor })).rejects.toThrow("502");
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+  });
+
+  test("does not retry when there are simply no stats", async () => {
+    const fetchImpl = jest.fn().mockResolvedValue(ok({ stats: null, configured: false }));
+    await expect(loadDivisionStats("world=regen", { fetchImpl, waitFor })).resolves.toBeNull();
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
 });
